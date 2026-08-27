@@ -23,38 +23,37 @@ class ControllerUser extends Controller{
 
     //METHODS
     public function seConnecter(): void {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-
-    $message = '';
-    $model = $this->getModel();
-
-    if (isset($_POST['submit'])) {
-        $email = Utils::cleanInput($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-
-        if ($email === '' || $password === '') {
-            $message = "Veuillez remplir tous les champs du formulaire.";
-        } else {
-            $model->setEmail($email);
-            $user = $model->findByMail();
-
-            if (empty($user) || !password_verify($password, $user['password'] ?? '')) {
-                $message = "Email ou mot de passe incorrect.";
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    
+        $message = '';
+        $model = $this->getModel();
+    
+        if (isset($_POST['submit'])) {
+            $email = Utils::cleanInput($_POST['email'] ?? '');
+            $password = $_POST['password'] ?? '';
+    
+            if ($email === '' || $password === '') {
+                $message = "Veuillez remplir tous les champs du formulaire.";
             } else {
-                $message = "Connexion réussie.";
-
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['user_email'] = $user['email'];
-                $_SESSION['user_role'] = $user['role'];
-                $_SESSION['is_logged'] = true;
+                $model->setEmail($email);
+                $user = $model->findByMail();
+    
+                if (empty($user) || !password_verify($password, $user['password'] ?? '')) {
+                    $message = "Email ou mot de passe incorrect.";
+                } else {
+                    $message = "Connexion réussie.";
+    
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['user_email'] = $user['email'];
+                    $_SESSION['user_role'] = $user['role'];
+                    $_SESSION['is_logged'] = true;
+                }
             }
         }
+    
+        $this->getView()->setData($model->findAll() ?? []);
+        $this->getView()->setMessage($message);
     }
-
-    // IMPORTANT : On injecte la liste des utilisateurs dans la Vue
-    $this->getView()->setData($model->findAll() ?? []);
-    $this->getView()->setMessage($message);
-}
 }
